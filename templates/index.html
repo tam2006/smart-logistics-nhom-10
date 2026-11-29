@@ -198,9 +198,8 @@
             <h2>Đọc một ảnh QR</h2>
           </div>
 
-        <form id="qrForm" class="qr-form-group">
+          <form id="qrForm" class="qr-form-group">
             <label for="qrFile">Chọn một ảnh chứa một mã QR</label>
-
 
             <input
               id="qrFile"
@@ -209,14 +208,29 @@
               required
             >
 
-            <button
-              id="readQrButton"
-              class="button secondary"
-              type="submit"
-              disabled
-            >
-              1. Đọc ảnh QR
-            </button>
+            <p id="qrFileMeta" class="muted small" aria-live="polite">
+              Chưa chọn tệp nào.
+            </p>
+
+            <div class="actions">
+              <button
+                id="readQrButton"
+                class="button secondary"
+                type="submit"
+                disabled
+              >
+                1. Đọc ảnh QR
+              </button>
+
+              <button
+                id="clearQrButton"
+                class="button danger"
+                type="button"
+                onclick="const input = document.getElementById('qrFile'); const canvas = document.getElementById('qrPreview'); const meta = document.getElementById('qrFileMeta'); const info = document.getElementById('qrInfo'); const procBtn = document.getElementById('processQrButton'); const readBtn = document.getElementById('readQrButton'); if (input) input.value = ''; if (canvas) { canvas.hidden = true; const ctx = canvas.getContext('2d'); if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); } if (meta) meta.textContent = 'Chưa chọn tệp nào.'; if (info) info.textContent = 'Chưa đọc ảnh. Thao tác đọc ảnh chưa ghi lịch sử.'; if (readBtn) readBtn.disabled = true; if (procBtn) procBtn.disabled = true;"
+              >
+                Xóa ảnh
+              </button>
+            </div>
           </form>
 
           <p class="muted qr-hint">
