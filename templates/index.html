@@ -61,7 +61,7 @@
           </form>
 
           <p class="muted qr-hint">
-            Nhận ảnh PNG hoặc JPEG, tối đa 5 MB. Đọc ảnh để xem nội dung trước khi xử lý.
+            Nhận ảnh PNG hoặc JPEG, tối đa 5 MB. Phím tắt: Esc để xóa ảnh, Ctrl/Cmd+Shift+C để sao chép mã.
           </p>
 
           <div class="qr-preview-box">
@@ -78,6 +78,16 @@
                   disabled
                 >
                   Xoay 90°
+                </button>
+
+                <button
+                  id="qrInvertButton"
+                  class="qr-mini-btn"
+                  type="button"
+                  disabled
+                  aria-pressed="false"
+                >
+                  Đảo màu
                 </button>
 
                 <button
@@ -142,6 +152,7 @@
             (function () {
               const MAX_SIZE = 5 * 1024 * 1024;
               const VALID_TYPES = ['image/png', 'image/jpeg'];
+              const MIN_RECOMMENDED_PX = 120;
 
               const card = document.getElementById('qrUploadCard');
               const dropZone = document.getElementById('qrDropZone');
@@ -157,6 +168,7 @@
               const processBtn = document.getElementById('processQrButton');
               const copyBtn = document.getElementById('copyQrButton');
               const rotateBtn = document.getElementById('qrRotateButton');
+              const invertBtn = document.getElementById('qrInvertButton');
               const zoomBtn = document.getElementById('qrZoomButton');
               const downloadBtn = document.getElementById('qrDownloadButton');
               const qrInfo = document.getElementById('qrInfo');
@@ -165,7 +177,10 @@
               if (!fileInput) return;
 
               let isExpanded = false;
+              let isInverted = false;
               let currentDims = '';
+              let currentRatio = '';
+              let isSmallImage = false;
               let tempUrl = '';
               let loadedImage = null;
               let rotationDeg = 0;
@@ -196,10 +211,45 @@
                 return `${Math.max(1, Math.round(bytes / 1024))} KB`;
               }
 
+              function gcd(a, b) {
+                let x = Math.abs(a);
+                let y = Math.abs(b);
+                while (y !== 0) {
+                  const t = y;
+                  y = x % y;
+                  x = t;
+                }
+                return x || 1;
+              }
+
+              function getAspectRatioLabel(w, h) {
+                if (!w || !h) return '';
+                const divisor = gcd(w, h);
+                const rw = Math.round(w / divisor);
+                const rh = Math.round(h / divisor);
+                if (rw <= 32 && rh <= 32) {
+                  return `${rw}:${rh}`;
+                }
+                return (w / h).toFixed(2);
+              }
+
               function togglePreviewTools(enabled) {
                 if (rotateBtn) rotateBtn.disabled = !enabled;
+                if (invertBtn) invertBtn.disabled = !enabled;
                 if (zoomBtn) zoomBtn.disabled = !enabled;
                 if (downloadBtn) downloadBtn.disabled = !enabled;
+              }
+
+              function buildPreviewSummary(fileName) {
+                const parts = [];
+                if (fileName) parts.push(fileName);
+                if (currentDims) {
+                  parts.push(currentRatio ? `${currentDims} (${currentRatio})` : currentDims);
+                }
+                if (rotationDeg !== 0) parts.push(`Xoay ${rotationDeg}°`);
+                if (isInverted) parts.push('Đảo màu');
+                if (isSmallImage) parts.push('Ảnh nhỏ, dễ khó quét');
+                return parts.length ? `Khung xem trước: ${parts.join(' • ')}` : 'Chưa có khung xem trước.';
               }
 
               function extractQrPayload(rawText) {
@@ -237,7 +287,35 @@
                 }
               }
 
-              function renderImageToCanvas(img, deg) {
+              function triggerCopyAction() {
+                if (!copyBtn || copyBtn.disabled || !qrInfo) return;
+                const codeToCopy = extractQrPayload(qrInfo.textContent || '');
+                if (!codeToCopy) return;
+
+                if (copyTimer) {
+                  clearTimeout(copyTimer);
+                  copyTimer = null;
+                }
+
+                copyTextSafe(codeToCopy)
+                  .then(() => {
+                    copyBtn.textContent = 'Đã sao chép';
+                    copyBtn.dataset.copyState = 'copied';
+                  })
+                  .catch(() => {
+                    copyBtn.textContent = 'Không chép được';
+                    copyBtn.dataset.copyState = 'failed';
+                  })
+                  .finally(() => {
+                    copyTimer = setTimeout(() => {
+                      copyBtn.textContent = 'Sao chép mã';
+                      copyBtn.dataset.copyState = 'idle';
+                      copyTimer = null;
+                    }, 1500);
+                  });
+              }
+
+              function renderImageToCanvas(img, deg, invert) {
                 if (!canvas || !img) return;
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
@@ -256,6 +334,17 @@
                 ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
                 ctx.restore();
 
+                if (invert && w > 0 && h > 0) {
+                  const imageData = ctx.getImageData(0, 0, w, h);
+                  const data = imageData.data;
+                  for (let i = 0; i < data.length; i += 4) {
+                    data[i] = 255 - data[i];
+                    data[i + 1] = 255 - data[i + 1];
+                    data[i + 2] = 255 - data[i + 2];
+                  }
+                  ctx.putImageData(imageData, 0, 0);
+                }
+
                 canvas.hidden = false;
                 togglePreviewTools(true);
               }
@@ -263,8 +352,12 @@
               function loadPreviewAndDimensions(file, shouldRender) {
                 clearTempUrl();
                 currentDims = '';
+                currentRatio = '';
+                isSmallImage = false;
                 loadedImage = null;
                 rotationDeg = 0;
+                isInverted = false;
+                if (invertBtn) invertBtn.setAttribute('aria-pressed', 'false');
                 if (dimChip) dimChip.textContent = 'Kích thước: --';
 
                 tempUrl = URL.createObjectURL(file);
@@ -272,12 +365,19 @@
                 img.onload = function () {
                   loadedImage = img;
                   currentDims = `${img.naturalWidth} × ${img.naturalHeight} px`;
-                  if (dimChip) dimChip.textContent = `Kích thước: ${currentDims}`;
+                  currentRatio = getAspectRatioLabel(img.naturalWidth, img.naturalHeight);
+                  isSmallImage = Math.min(img.naturalWidth, img.naturalHeight) < MIN_RECOMMENDED_PX;
+
+                  if (dimChip) {
+                    dimChip.textContent = isSmallImage
+                      ? `Kích thước: ${currentDims} (nhỏ)`
+                      : `Kích thước: ${currentDims}`;
+                  }
                   if (previewMeta) {
-                    previewMeta.textContent = `Khung xem trước: ${file.name} (${currentDims})`;
+                    previewMeta.textContent = buildPreviewSummary(file.name);
                   }
                   if (shouldRender) {
-                    renderImageToCanvas(img, 0);
+                    renderImageToCanvas(img, 0, false);
                   }
                   clearTempUrl();
                 };
@@ -291,8 +391,11 @@
               function resetPreviewUI() {
                 clearTempUrl();
                 currentDims = '';
+                currentRatio = '';
+                isSmallImage = false;
                 loadedImage = null;
                 rotationDeg = 0;
+                isInverted = false;
                 isExpanded = false;
 
                 if (copyTimer) {
@@ -313,6 +416,7 @@
                   canvas.classList.remove('is-expanded');
                   canvas.style.maxHeight = '300px';
                 }
+                if (invertBtn) invertBtn.setAttribute('aria-pressed', 'false');
                 if (zoomBtn) zoomBtn.textContent = 'Phóng to khung';
                 togglePreviewTools(false);
 
@@ -321,6 +425,19 @@
                   copyBtn.textContent = 'Sao chép mã';
                   copyBtn.dataset.copyState = 'idle';
                 }
+              }
+
+              function clearAllQrState() {
+                fileInput.value = '';
+                if (canvas) {
+                  canvas.hidden = true;
+                  const ctx = canvas.getContext('2d');
+                  if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+                if (qrInfo) qrInfo.textContent = 'Chưa đọc ảnh. Thao tác đọc ảnh chưa ghi lịch sử.';
+                if (readBtn) readBtn.disabled = true;
+                if (processBtn) processBtn.disabled = true;
+                resetPreviewUI();
               }
 
               function assignFile(file) {
@@ -360,7 +477,7 @@
                     ? `Tệp: ${file.name} (${sizeText}) — Vượt quá giới hạn 5 MB!`
                     : `Tệp: ${file.name} (${sizeText}) — Hợp lệ`;
                 }
-                if (previewMeta) previewMeta.textContent = `Khung xem trước: ${file.name}`;
+                if (previewMeta) previewMeta.textContent = buildPreviewSummary(file.name);
                 setBadge(isTooLarge ? 'Quá 5 MB' : 'Đã chọn ảnh', isTooLarge ? 'error' : 'ready');
                 loadPreviewAndDimensions(file, !isTooLarge);
               });
@@ -411,15 +528,40 @@
                     }
                   }
                 });
+
+                card.addEventListener('keydown', (e) => {
+                  if (e.key === 'Escape') {
+                    clearAllQrState();
+                    return;
+                  }
+                  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
+                    e.preventDefault();
+                    triggerCopyAction();
+                  }
+                });
               }
 
               if (rotateBtn && canvas) {
                 rotateBtn.addEventListener('click', () => {
                   if (!loadedImage) return;
                   rotationDeg = (rotationDeg + 90) % 360;
-                  renderImageToCanvas(loadedImage, rotationDeg);
-                  if (previewMeta && currentDims) {
-                    previewMeta.textContent = `Đang xem trước (${currentDims} • Xoay ${rotationDeg}°)`;
+                  renderImageToCanvas(loadedImage, rotationDeg, isInverted);
+                  const activeFile = fileInput.files && fileInput.files[0];
+                  if (previewMeta) {
+                    previewMeta.textContent = buildPreviewSummary(activeFile ? activeFile.name : '');
+                  }
+                });
+              }
+
+              if (invertBtn && canvas) {
+                invertBtn.addEventListener('click', () => {
+                  if (!loadedImage) return;
+                  isInverted = !isInverted;
+                  invertBtn.setAttribute('aria-pressed', String(isInverted));
+                  renderImageToCanvas(loadedImage, rotationDeg, isInverted);
+                  const activeFile = fileInput.files && fileInput.files[0];
+                  if (previewMeta) {
+                    previewMeta.textContent = buildPreviewSummary(activeFile ? activeFile.name : '');
                   }
                 });
               }
@@ -449,18 +591,7 @@
               }
 
               if (clearBtn) {
-                clearBtn.addEventListener('click', () => {
-                  fileInput.value = '';
-                  if (canvas) {
-                    canvas.hidden = true;
-                    const ctx = canvas.getContext('2d');
-                    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-                  }
-                  if (qrInfo) qrInfo.textContent = 'Chưa đọc ảnh. Thao tác đọc ảnh chưa ghi lịch sử.';
-                  if (readBtn) readBtn.disabled = true;
-                  if (processBtn) processBtn.disabled = true;
-                  resetPreviewUI();
-                });
+                clearBtn.addEventListener('click', clearAllQrState);
               }
 
               if (qrInfo && copyBtn) {
@@ -473,8 +604,9 @@
                   copyBtn.disabled = !hasCode;
                   togglePreviewTools(hasPreview);
 
-                  if (hasPreview && currentDims && previewMeta && rotationDeg === 0) {
-                    previewMeta.textContent = `Đang xem trước (${currentDims})`;
+                  if (hasPreview && previewMeta && rotationDeg === 0 && !isInverted) {
+                    const activeFile = fileInput.files && fileInput.files[0];
+                    previewMeta.textContent = buildPreviewSummary(activeFile ? activeFile.name : '');
                   }
 
                   if (hasCode) {
@@ -505,30 +637,7 @@
                   });
                 }
 
-                copyBtn.addEventListener('click', async () => {
-                  const codeToCopy = extractQrPayload(qrInfo.textContent || '');
-                  if (!codeToCopy) return;
-
-                  if (copyTimer) {
-                    clearTimeout(copyTimer);
-                    copyTimer = null;
-                  }
-
-                  try {
-                    await copyTextSafe(codeToCopy);
-                    copyBtn.textContent = 'Đã sao chép';
-                    copyBtn.dataset.copyState = 'copied';
-                  } catch (_) {
-                    copyBtn.textContent = 'Không chép được';
-                    copyBtn.dataset.copyState = 'failed';
-                  }
-
-                  copyTimer = setTimeout(() => {
-                    copyBtn.textContent = 'Sao chép mã';
-                    copyBtn.dataset.copyState = 'idle';
-                    copyTimer = null;
-                  }, 1500);
-                });
+                copyBtn.addEventListener('click', triggerCopyAction);
               }
             })();
           </script>
