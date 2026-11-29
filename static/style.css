@@ -556,3 +556,50 @@
     background-color: rgba(20, 184, 166, 0.22);
   }
 }
+/* Trạng thái đang đọc / đang xử lý */
+.qr-upload-card #qrStatusBadge[data-qr-state="loading"] {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #b45309;
+}
+
+.qr-upload-card #qrInfo.note[data-info-state="loading"] {
+  border-left-color: #f59e0b;
+  background-color: rgba(245, 158, 11, 0.06);
+}
+
+/* Trạng thái nút hành động khi bị vô hiệu hóa */
+.qr-upload-card .qr-actions .button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Màn hình siêu nhỏ (<= 360px) */
+@media (max-width: 360px) {
+  .qr-upload-card {
+    padding: 0.75rem;
+    gap: 0.7rem;
+  }
+
+  .qr-upload-card .qr-drop-zone {
+    padding: 0.75rem 0.8rem;
+  }
+
+  .qr-upload-card .qr-drop-label {
+    font-size: 0.88rem;
+  }
+
+  .qr-upload-card #qrStatusBadge {
+    font-size: 0.72rem;
+    padding: 0.24rem 0.6rem;
+  }
+}
+
+/* Dark mode cho trạng thái đang xử lý */
+@media (prefers-color-scheme: dark) {
+  .qr-upload-card #qrStatusBadge[data-qr-state="loading"] {
+    color: #fcd34d;
+  }
+}
