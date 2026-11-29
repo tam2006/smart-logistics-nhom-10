@@ -1,5 +1,5 @@
 /* =========================================================================
-   SMARTLOGISTICS QR — MỤC 03: ĐỌC MỘT ẢNH QR (UI NÂNG CAO)
+   SMARTLOGISTICS QR — MỤC 03: ĐỌC MỘT ẢNH QR (STYLE.CSS)
    ========================================================================= */
 
 .qr-upload-card {
@@ -7,22 +7,20 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  border-radius: var(--radius-lg, 14px);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  border-radius: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .qr-upload-card:hover {
   border-color: rgba(13, 148, 136, 0.45);
 }
 
-/* Header & Badge trạng thái */
 .qr-upload-card .qr-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-bottom: 0.15rem;
 }
 
 .qr-upload-card .qr-title-group {
@@ -62,7 +60,6 @@
   color: #b91c1c;
 }
 
-/* Form & Vùng Kéo - Thả - Dán ảnh */
 .qr-upload-card .qr-form-group {
   display: flex;
   flex-direction: column;
@@ -70,7 +67,6 @@
 }
 
 .qr-upload-card .qr-drop-zone {
-  position: relative;
   border: 1.5px dashed rgba(148, 163, 184, 0.55);
   border-radius: 12px;
   padding: 1rem 1.1rem;
@@ -97,7 +93,7 @@
   display: block;
   font-weight: 600;
   font-size: 0.95rem;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.5rem;
   cursor: pointer;
 }
 
@@ -106,12 +102,13 @@
   width: 100%;
   max-width: 100%;
   font-size: 0.88rem;
-  padding: 0.35rem 0;
+  padding: 0.3rem 0;
   cursor: pointer;
 }
 
-.qr-upload-card .qr-file-meta {
-  margin: 0.5rem 0 0;
+.qr-upload-card .qr-file-meta,
+.qr-upload-card .qr-preview-label {
+  margin: 0.45rem 0 0;
   line-height: 1.45;
 }
 
@@ -130,13 +127,11 @@
   border: 1px solid rgba(148, 163, 184, 0.28);
 }
 
-/* Nhóm nút thao tác */
 .qr-upload-card .qr-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
-  margin-top: 0.25rem;
 }
 
 .qr-upload-card .qr-hint {
@@ -145,7 +140,6 @@
   line-height: 1.45;
 }
 
-/* Khung xem trước ảnh QR */
 .qr-upload-card .qr-preview-box {
   border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.3);
@@ -160,10 +154,6 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 0.5rem;
-}
-
-.qr-upload-card .qr-preview-label {
-  margin: 0;
 }
 
 .qr-upload-card .qr-preview-tools {
@@ -216,12 +206,10 @@
   max-height: 480px;
 }
 
-/* Khu vực thông tin kết quả đọc QR & nút xử lý / sao chép */
 .qr-upload-card .qr-result-box {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  padding-top: 0.25rem;
 }
 
 .qr-upload-card #qrInfo.note {
@@ -230,13 +218,8 @@
   word-break: break-word;
 }
 
-/* Responsive màn hình nhỏ */
 @media (max-width: 640px) {
-  .qr-upload-card .qr-heading {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
+  .qr-upload-card .qr-heading,
   .qr-upload-card .qr-preview-header {
     flex-direction: column;
     align-items: flex-start;
