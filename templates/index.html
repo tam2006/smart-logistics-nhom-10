@@ -1,24 +1,25 @@
-<section class="card qr-upload-card">
+<section class="card qr-upload-card" aria-label="Đọc một ảnh QR">
           <div class="section-heading qr-heading">
-            <div>
+            <div class="qr-title-group">
               <span class="step">03</span>
               <h2>Đọc một ảnh QR</h2>
             </div>
 
-            <span id="qrStatusBadge" class="count-badge" role="status">
+            <span id="qrStatusBadge" class="count-badge" role="status" data-qr-state="neutral">
               Chờ chọn ảnh
             </span>
           </div>
 
-          <form id="qrForm" class="qr-form-group">
+          <form id="qrForm" class="qr-form-group" novalidate>
             <div
               id="qrDropZone"
               class="qr-drop-zone"
+              tabindex="0"
               role="region"
-              aria-label="Khu vực kéo thả hoặc chọn ảnh QR"
+              aria-label="Khu vực kéo thả, dán hoặc chọn ảnh QR"
             >
               <label for="qrFile" class="qr-drop-label">
-                Kéo thả ảnh QR vào đây hoặc bấm để chọn tệp
+                Kéo thả ảnh QR vào đây, bấm để chọn tệp hoặc dán (Ctrl + V)
               </label>
 
               <input
@@ -31,6 +32,12 @@
               <p id="qrFileMeta" class="muted small qr-file-meta" aria-live="polite">
                 Chưa chọn tệp nào (hỗ trợ PNG/JPEG, tối đa 5 MB).
               </p>
+
+              <div class="qr-meta-chips" aria-live="polite">
+                <span id="qrTypeChip" class="qr-meta-chip">Định dạng: --</span>
+                <span id="qrSizeChip" class="qr-meta-chip">Dung lượng: --</span>
+                <span id="qrDimChip" class="qr-meta-chip">Kích thước: --</span>
+              </div>
             </div>
 
             <div class="actions qr-actions">
@@ -58,13 +65,36 @@
           </p>
 
           <div class="qr-preview-box">
-            <p id="qrPreviewMeta" class="muted small qr-preview-label">
-              Chưa có khung xem trước.
-            </p>
+            <div class="qr-preview-header">
+              <p id="qrPreviewMeta" class="muted small qr-preview-label">
+                Chưa có khung xem trước.
+              </p>
+
+              <div class="qr-preview-tools">
+                <button
+                  id="qrZoomButton"
+                  class="qr-mini-btn"
+                  type="button"
+                  disabled
+                >
+                  Phóng to khung
+                </button>
+
+                <button
+                  id="qrDownloadButton"
+                  class="qr-mini-btn"
+                  type="button"
+                  disabled
+                >
+                  Tải preview
+                </button>
+              </div>
+            </div>
 
             <div class="qr-preview-container">
               <canvas
                 id="qrPreview"
+                class="qr-preview-canvas"
                 style="max-width:100%;max-height:300px;object-fit:contain"
                 hidden
                 aria-label="Ảnh đang được đọc QR"
@@ -72,8 +102,8 @@
             </div>
           </div>
 
-          <div class="qr-result-row">
-            <p id="qrInfo" class="note" aria-live="polite">
+          <div class="qr-result-row qr-result-box">
+            <p id="qrInfo" class="note" aria-live="polite" data-info-state="neutral">
               Chưa đọc ảnh. Thao tác đọc ảnh chưa ghi lịch sử.
             </p>
 
@@ -92,6 +122,7 @@
                 class="button secondary"
                 type="button"
                 disabled
+                data-copy-state="idle"
               >
                 Sao chép mã
               </button>
@@ -100,28 +131,117 @@
 
           <script>
             (function () {
+              const MAX_SIZE = 5 * 1024 * 1024;
+              const VALID_TYPES = ['image/png', 'image/jpeg'];
+
               const dropZone = document.getElementById('qrDropZone');
               const fileInput = document.getElementById('qrFile');
               const fileMeta = document.getElementById('qrFileMeta');
+              const typeChip = document.getElementById('qrTypeChip');
+              const sizeChip = document.getElementById('qrSizeChip');
+              const dimChip = document.getElementById('qrDimChip');
               const previewMeta = document.getElementById('qrPreviewMeta');
               const badge = document.getElementById('qrStatusBadge');
               const readBtn = document.getElementById('readQrButton');
               const clearBtn = document.getElementById('clearQrButton');
               const processBtn = document.getElementById('processQrButton');
               const copyBtn = document.getElementById('copyQrButton');
+              const zoomBtn = document.getElementById('qrZoomButton');
+              const downloadBtn = document.getElementById('qrDownloadButton');
               const qrInfo = document.getElementById('qrInfo');
               const canvas = document.getElementById('qrPreview');
 
               if (!fileInput) return;
 
+              let isExpanded = false;
+              let currentDims = '';
+              let tempUrl = '';
+
+              function setBadge(text, state) {
+                if (!badge) return;
+                badge.textContent = text;
+                badge.dataset.qrState = state || 'neutral';
+              }
+
+              function setInfoState(state) {
+                if (!qrInfo) return;
+                qrInfo.dataset.infoState = state || 'neutral';
+              }
+
+              function clearTempUrl() {
+                if (tempUrl) {
+                  URL.revokeObjectURL(tempUrl);
+                  tempUrl = '';
+                }
+              }
+
+              function formatBytes(bytes) {
+                if (bytes >= 1024 * 1024) {
+                  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+                }
+                return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+              }
+
+              function loadDimensions(file) {
+                clearTempUrl();
+                currentDims = '';
+                if (dimChip) dimChip.textContent = 'Kích thước: --';
+
+                tempUrl = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = function () {
+                  currentDims = `${img.naturalWidth} × ${img.naturalHeight} px`;
+                  if (dimChip) dimChip.textContent = `Kích thước: ${currentDims}`;
+                  if (previewMeta && (!canvas || canvas.hidden)) {
+                    previewMeta.textContent = `Khung xem trước: ${file.name} (${currentDims})`;
+                  }
+                  clearTempUrl();
+                };
+                img.onerror = function () {
+                  if (dimChip) dimChip.textContent = 'Kích thước: không rõ';
+                  clearTempUrl();
+                };
+                img.src = tempUrl;
+              }
+
               function resetPreviewUI() {
+                clearTempUrl();
+                currentDims = '';
+                isExpanded = false;
+
                 if (fileMeta) fileMeta.textContent = 'Chưa chọn tệp nào (hỗ trợ PNG/JPEG, tối đa 5 MB).';
+                if (typeChip) typeChip.textContent = 'Định dạng: --';
+                if (sizeChip) sizeChip.textContent = 'Dung lượng: --';
+                if (dimChip) dimChip.textContent = 'Kích thước: --';
                 if (previewMeta) previewMeta.textContent = 'Chưa có khung xem trước.';
-                if (badge) badge.textContent = 'Chờ chọn ảnh';
+
+                setBadge('Chờ chọn ảnh', 'neutral');
+                setInfoState('neutral');
+
+                if (canvas) {
+                  canvas.classList.remove('is-expanded');
+                  canvas.style.maxHeight = '300px';
+                }
+                if (zoomBtn) {
+                  zoomBtn.textContent = 'Phóng to khung';
+                  zoomBtn.disabled = true;
+                }
+                if (downloadBtn) {
+                  downloadBtn.disabled = true;
+                }
                 if (copyBtn) {
                   copyBtn.disabled = true;
                   copyBtn.textContent = 'Sao chép mã';
+                  copyBtn.dataset.copyState = 'idle';
                 }
+              }
+
+              function assignFile(file) {
+                if (!file) return;
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                fileInput.files = dt.files;
+                fileInput.dispatchEvent(new Event('change', { bubbles: true }));
               }
 
               fileInput.addEventListener('change', () => {
@@ -131,18 +251,20 @@
                   return;
                 }
 
-                const validTypes = ['image/png', 'image/jpeg'];
-                if (!validTypes.includes(file.type)) {
+                const ext = file.type === 'image/png' ? 'PNG' : (file.type === 'image/jpeg' ? 'JPEG' : (file.type || 'Không rõ'));
+                const sizeText = formatBytes(file.size);
+
+                if (typeChip) typeChip.textContent = `Định dạng: ${ext}`;
+                if (sizeChip) sizeChip.textContent = `Dung lượng: ${sizeText}`;
+
+                if (!VALID_TYPES.includes(file.type)) {
                   if (fileMeta) fileMeta.textContent = `Tệp "${file.name}" không đúng định dạng PNG hoặc JPEG.`;
-                  if (badge) badge.textContent = 'Sai định dạng';
+                  if (previewMeta) previewMeta.textContent = 'Không hỗ trợ xem trước tệp sai định dạng.';
+                  setBadge('Sai định dạng', 'error');
                   return;
                 }
 
-                const sizeMB = file.size / (1024 * 1024);
-                const sizeText = sizeMB >= 1
-                  ? `${sizeMB.toFixed(2)} MB`
-                  : `${Math.max(1, Math.round(file.size / 1024))} KB`;
-                const isTooLarge = file.size > 5 * 1024 * 1024;
+                const isTooLarge = file.size > MAX_SIZE;
 
                 if (fileMeta) {
                   fileMeta.textContent = isTooLarge
@@ -150,7 +272,8 @@
                     : `Tệp: ${file.name} (${sizeText}) — Hợp lệ`;
                 }
                 if (previewMeta) previewMeta.textContent = `Khung xem trước: ${file.name}`;
-                if (badge) badge.textContent = isTooLarge ? 'Quá 5 MB' : 'Đã chọn ảnh';
+                setBadge(isTooLarge ? 'Quá 5 MB' : 'Đã chọn ảnh', isTooLarge ? 'error' : 'ready');
+                loadDimensions(file);
               });
 
               if (dropZone) {
@@ -171,10 +294,47 @@
                 dropZone.addEventListener('drop', (e) => {
                   const files = e.dataTransfer && e.dataTransfer.files;
                   if (!files || !files.length) return;
-                  const dt = new DataTransfer();
-                  dt.items.add(files[0]);
-                  fileInput.files = dt.files;
-                  fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+                  assignFile(files[0]);
+                });
+
+                dropZone.addEventListener('paste', (e) => {
+                  const items = e.clipboardData && e.clipboardData.items;
+                  if (!items) return;
+                  for (const item of items) {
+                    if (item.kind === 'file') {
+                      const blob = item.getAsFile();
+                      if (blob && VALID_TYPES.includes(blob.type)) {
+                        const ext = blob.type === 'image/png' ? 'png' : 'jpg';
+                        const file = new File([blob], `pasted-qr-${Date.now()}.${ext}`, { type: blob.type });
+                        assignFile(file);
+                        break;
+                      }
+                    }
+                  }
+                });
+              }
+
+              if (zoomBtn && canvas) {
+                zoomBtn.addEventListener('click', () => {
+                  isExpanded = !isExpanded;
+                  canvas.classList.toggle('is-expanded', isExpanded);
+                  canvas.style.maxHeight = isExpanded ? '480px' : '300px';
+                  zoomBtn.textContent = isExpanded ? 'Thu gọn khung' : 'Phóng to khung';
+                });
+              }
+
+              if (downloadBtn && canvas) {
+                downloadBtn.addEventListener('click', () => {
+                  if (canvas.hidden || canvas.width === 0 || canvas.height === 0) return;
+                  try {
+                    const a = document.createElement('a');
+                    a.download = `qr-preview-${Date.now()}.png`;
+                    a.href = canvas.toDataURL('image/png');
+                    a.click();
+                  } catch (_) {
+                    downloadBtn.textContent = 'Không tải được';
+                    setTimeout(() => { downloadBtn.textContent = 'Tải preview'; }, 1500);
+                  }
                 });
               }
 
@@ -194,18 +354,47 @@
               }
 
               if (qrInfo && copyBtn) {
-                const observer = new MutationObserver(() => {
+                const syncState = () => {
                   const text = (qrInfo.textContent || '').trim();
+                  const lower = text.toLowerCase();
                   const hasCode = Boolean(processBtn && !processBtn.disabled);
-                  copyBtn.disabled = !hasCode;
+                  const hasPreview = Boolean(canvas && !canvas.hidden);
 
-                  if (hasCode && badge) {
-                    badge.textContent = 'Đã đọc mã QR';
-                  } else if (text.toLowerCase().includes('lỗi') || text.toLowerCase().includes('không đọc')) {
-                    if (badge) badge.textContent = 'Đọc thất bại';
+                  copyBtn.disabled = !hasCode;
+                  if (zoomBtn) zoomBtn.disabled = !hasPreview;
+                  if (downloadBtn) downloadBtn.disabled = !hasPreview;
+
+                  if (hasPreview && currentDims && previewMeta) {
+                    previewMeta.textContent = `Đang xem trước (${currentDims})`;
                   }
-                });
+
+                  if (hasCode) {
+                    setBadge('Đã đọc mã QR', 'success');
+                    setInfoState('success');
+                  } else if (lower.includes('lỗi') || lower.includes('không đọc') || lower.includes('thất bại')) {
+                    setBadge('Đọc thất bại', 'error');
+                    setInfoState('error');
+                  } else {
+                    setInfoState('neutral');
+                  }
+                };
+
+                const observer = new MutationObserver(syncState);
                 observer.observe(qrInfo, { childList: true, characterData: true, subtree: true });
+
+                if (processBtn) {
+                  new MutationObserver(syncState).observe(processBtn, {
+                    attributes: true,
+                    attributeFilter: ['disabled'],
+                  });
+                }
+
+                if (canvas) {
+                  new MutationObserver(syncState).observe(canvas, {
+                    attributes: true,
+                    attributeFilter: ['hidden'],
+                  });
+                }
 
                 copyBtn.addEventListener('click', async () => {
                   const raw = (qrInfo.textContent || '').trim();
@@ -214,9 +403,18 @@
                   try {
                     await navigator.clipboard.writeText(codeToCopy);
                     copyBtn.textContent = 'Đã sao chép';
-                    setTimeout(() => { copyBtn.textContent = 'Sao chép mã'; }, 1500);
+                    copyBtn.dataset.copyState = 'copied';
+                    setTimeout(() => {
+                      copyBtn.textContent = 'Sao chép mã';
+                      copyBtn.dataset.copyState = 'idle';
+                    }, 1500);
                   } catch (_) {
                     copyBtn.textContent = 'Không chép được';
+                    copyBtn.dataset.copyState = 'failed';
+                    setTimeout(() => {
+                      copyBtn.textContent = 'Sao chép mã';
+                      copyBtn.dataset.copyState = 'idle';
+                    }, 1500);
                   }
                 });
               }
