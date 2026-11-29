@@ -1,6 +1,15 @@
 /* =========================================================================
-   SMARTLOGISTICS QR — MỤC 03: ĐỌC MỘT ẢNH QR (STYLE.CSS)
+   SMARTLOGISTICS QR — MỤC 03: ĐỌC MỘT ẢNH QR (NÂNG CẤP GIAO DIỆN)
    ========================================================================= */
+
+@keyframes qrDropPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(13, 148, 136, 0.24);
+  }
+}
 
 .qr-upload-card {
   position: relative;
@@ -67,6 +76,7 @@
 }
 
 .qr-upload-card .qr-drop-zone {
+  position: relative;
   border: 1.5px dashed rgba(148, 163, 184, 0.55);
   border-radius: 12px;
   padding: 1rem 1.1rem;
@@ -85,8 +95,8 @@
 .qr-upload-card .qr-drop-zone.is-dragover {
   border-style: solid;
   border-color: #0d9488;
-  background-color: rgba(13, 148, 136, 0.13);
-  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.18);
+  background-color: rgba(13, 148, 136, 0.14);
+  animation: qrDropPulse 1.2s ease-in-out infinite;
 }
 
 .qr-upload-card .qr-drop-label {
@@ -106,6 +116,23 @@
   cursor: pointer;
 }
 
+.qr-upload-card input[type="file"]::file-selector-button {
+  margin-right: 0.65rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background-color: rgba(15, 23, 42, 0.05);
+  color: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.qr-upload-card input[type="file"]::file-selector-button:hover {
+  border-color: #0d9488;
+  background-color: rgba(13, 148, 136, 0.12);
+}
+
 .qr-upload-card .qr-file-meta,
 .qr-upload-card .qr-preview-label {
   margin: 0.45rem 0 0;
@@ -121,10 +148,15 @@
 
 .qr-upload-card .qr-meta-chip {
   font-size: 0.76rem;
-  padding: 0.2rem 0.55rem;
+  padding: 0.22rem 0.58rem;
   border-radius: 6px;
   background-color: rgba(100, 116, 139, 0.12);
   border: 1px solid rgba(148, 163, 184, 0.28);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.qr-upload-card .qr-meta-chip:hover {
+  border-color: rgba(13, 148, 136, 0.45);
 }
 
 .qr-upload-card .qr-actions {
@@ -132,6 +164,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
+}
+
+.qr-upload-card .qr-actions .button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.qr-upload-card .qr-actions .button:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
 }
 
 .qr-upload-card .qr-hint {
@@ -145,6 +186,11 @@
   border: 1px solid rgba(148, 163, 184, 0.3);
   background-color: rgba(15, 23, 42, 0.02);
   padding: 0.75rem 0.9rem;
+  transition: border-color 0.2s ease;
+}
+
+.qr-upload-card .qr-preview-box:hover {
+  border-color: rgba(148, 163, 184, 0.5);
 }
 
 .qr-upload-card .qr-preview-header {
@@ -164,18 +210,22 @@
 
 .qr-upload-card .qr-mini-btn {
   font-size: 0.78rem;
-  padding: 0.25rem 0.55rem;
+  padding: 0.26rem 0.6rem;
   border-radius: 6px;
   border: 1px solid rgba(148, 163, 184, 0.4);
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .qr-upload-card .qr-mini-btn:hover:not(:disabled) {
   border-color: #0d9488;
-  background-color: rgba(13, 148, 136, 0.1);
+  background-color: rgba(13, 148, 136, 0.12);
+}
+
+.qr-upload-card .qr-mini-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .qr-upload-card .qr-mini-btn:disabled {
@@ -184,8 +234,8 @@
 }
 
 .qr-upload-card .qr-preview-container {
-  min-height: 64px;
-  padding: 0.6rem;
+  min-height: 68px;
+  padding: 0.65rem;
   border-radius: 8px;
   border: 1px dashed rgba(148, 163, 184, 0.28);
   display: flex;
@@ -199,11 +249,12 @@
   max-height: 300px;
   object-fit: contain;
   border-radius: 8px;
-  transition: max-height 0.2s ease;
+  transition: max-height 0.25s ease, box-shadow 0.2s ease;
 }
 
 .qr-upload-card .qr-preview-canvas.is-expanded {
   max-height: 480px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
 }
 
 .qr-upload-card .qr-result-box {
@@ -214,6 +265,9 @@
 
 .qr-upload-card #qrInfo.note {
   margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border-left: 3px solid rgba(13, 148, 136, 0.6);
   line-height: 1.5;
   word-break: break-word;
 }
