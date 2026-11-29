@@ -1059,3 +1059,58 @@ footer {
   color: #334155;
   border-left: 4px solid #3b82f6;
 }
+/* Nâng cấp UI Mục 03: Đọc một ảnh QR */
+.qr-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.qr-drop-zone {
+  border: 1.5px dashed rgba(148, 163, 184, 0.55);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  background: rgba(15, 23, 42, 0.03);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.qr-drop-zone:hover,
+.qr-drop-zone.is-dragover {
+  border-color: #0d9488;
+  background: rgba(13, 148, 136, 0.08);
+}
+
+.qr-drop-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+  cursor: pointer;
+}
+
+.qr-file-meta {
+  margin: 0.45rem 0 0;
+}
+
+.qr-actions {
+  margin-top: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.qr-preview-box {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.qr-preview-label {
+  margin: 0 0 0.5rem;
+}
+
+.qr-preview-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
