@@ -521,3 +521,38 @@
     border: 1px solid #cbd5e1 !important;
   }
 }
+.qr-upload-card .qr-mini-btn[aria-pressed="true"] {
+  border-color: #0d9488;
+  background-color: rgba(13, 148, 136, 0.18);
+  color: #0f766e;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(13, 148, 136, 0.35);
+}
+
+/* Viền focus rõ ràng khi điều hướng bàn phím vào vùng kéo thả */
+.qr-upload-card .qr-drop-zone:focus-visible {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.22);
+}
+
+/* Tối ưu độ tương phản khi hệ thống bật Dark Mode */
+@media (prefers-color-scheme: dark) {
+  .qr-upload-card #qrStatusBadge[data-qr-state="ready"] {
+    color: #5eead4;
+  }
+
+  .qr-upload-card #qrStatusBadge[data-qr-state="success"],
+  .qr-upload-card #copyQrButton[data-copy-state="copied"] {
+    color: #6ee7b7;
+  }
+
+  .qr-upload-card #qrStatusBadge[data-qr-state="error"],
+  .qr-upload-card #copyQrButton[data-copy-state="failed"] {
+    color: #fca5a5;
+  }
+
+  .qr-upload-card .qr-mini-btn[aria-pressed="true"] {
+    color: #5eead4;
+    background-color: rgba(20, 184, 166, 0.22);
+  }
+}
