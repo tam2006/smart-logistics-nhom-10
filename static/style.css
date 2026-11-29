@@ -1,5 +1,5 @@
 /* =========================================================================
-   SMARTLOGISTICS QR — MỤC 03: ĐỌC MỘT ẢNH QR (BỘ STYLE MỞ RỘNG ~300 DÒNG)
+   SMARTLOGISTICS QR — MỤC 03: ĐỌC MỘT ẢNH QR (BẢN GỘP SẠCH & TỐI ƯU)
    ========================================================================= */
 
 @keyframes qrDropPulse {
@@ -22,6 +22,18 @@
   }
 }
 
+@keyframes qrCopyPop {
+  0% {
+    transform: scale(0.96);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 /* Khung thẻ chính của Mục 03 */
 .qr-upload-card {
   position: relative;
@@ -41,7 +53,7 @@
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
-/* Hàng tiêu đề & Badge trạng thái */
+/* Tiêu đề & Badge trạng thái */
 .qr-upload-card .qr-heading {
   display: flex;
   align-items: center;
@@ -74,7 +86,7 @@
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
   border: 1px solid rgba(148, 163, 184, 0.38);
-  background-color: rgba(148, 163, 184, 0.12);
+  background-color: rgba(148, 163, 184, 0.14);
   transition:
     background-color 0.2s ease,
     color 0.2s ease,
@@ -102,6 +114,12 @@
   color: #0f766e;
 }
 
+.qr-upload-card #qrStatusBadge[data-qr-state="loading"] {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #b45309;
+}
+
 .qr-upload-card #qrStatusBadge[data-qr-state="success"] {
   background-color: rgba(16, 185, 129, 0.16);
   border-color: rgba(16, 185, 129, 0.65);
@@ -114,7 +132,7 @@
   color: #b91c1c;
 }
 
-/* Nhóm biểu mẫu & vùng kéo thả */
+/* Form & vùng kéo thả */
 .qr-upload-card .qr-form-group {
   display: flex;
   flex-direction: column;
@@ -140,6 +158,11 @@
   background-color: rgba(13, 148, 136, 0.06);
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
   outline: none;
+}
+
+.qr-upload-card .qr-drop-zone:focus-visible {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.22);
 }
 
 .qr-upload-card .qr-drop-zone.is-dragover {
@@ -191,7 +214,7 @@
   transform: scale(0.98);
 }
 
-/* Thông tin tệp & thẻ metadata */
+/* Metadata & chips */
 .qr-upload-card .qr-file-meta,
 .qr-upload-card .qr-preview-label {
   margin: 0.45rem 0 0;
@@ -217,6 +240,7 @@
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease,
+    color 0.15s ease,
     transform 0.12s ease;
 }
 
@@ -226,7 +250,13 @@
   transform: translateY(-1px);
 }
 
-/* Hàng nút bấm thao tác */
+.qr-upload-card .qr-meta-chip[data-dim-warning="true"] {
+  border-color: rgba(245, 158, 11, 0.7);
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+/* Nút thao tác & gợi ý */
 .qr-upload-card .qr-actions {
   display: flex;
   flex-wrap: wrap;
@@ -255,7 +285,13 @@
   outline-offset: 2px;
 }
 
-/* Dòng gợi ý */
+.qr-upload-card .qr-actions .button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
 .qr-upload-card .qr-hint {
   margin: 0;
   font-size: 0.85rem;
@@ -324,6 +360,14 @@
   outline-offset: 2px;
 }
 
+.qr-upload-card .qr-mini-btn[aria-pressed="true"] {
+  border-color: #0d9488;
+  background-color: rgba(13, 148, 136, 0.18);
+  color: #0f766e;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(13, 148, 136, 0.35);
+}
+
 .qr-upload-card .qr-mini-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -335,6 +379,13 @@
   border-radius: 8px;
   border: 1px dashed rgba(148, 163, 184, 0.3);
   background-color: rgba(15, 23, 42, 0.018);
+  background-image:
+    linear-gradient(45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -361,7 +412,7 @@
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
 }
 
-/* Khu vực kết quả đọc mã QR & nút xử lý / sao chép */
+/* Kết quả đọc QR & nút sao chép */
 .qr-upload-card .qr-result-box {
   display: flex;
   flex-direction: column;
@@ -381,7 +432,49 @@
     background-color 0.2s ease;
 }
 
-/* Tối ưu cho màn hình vừa và nhỏ */
+.qr-upload-card #qrInfo.note[data-info-state="loading"] {
+  border-left-color: #f59e0b;
+  background-color: rgba(245, 158, 11, 0.06);
+}
+
+.qr-upload-card #qrInfo.note[data-info-state="success"] {
+  border-left-color: #10b981;
+  background-color: rgba(16, 185, 129, 0.06);
+}
+
+.qr-upload-card #qrInfo.note[data-info-state="error"] {
+  border-left-color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.06);
+}
+
+.qr-upload-card #copyQrButton[data-copy-state="copied"] {
+  border-color: rgba(16, 185, 129, 0.7);
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  animation: qrCopyPop 0.25s ease;
+}
+
+.qr-upload-card #copyQrButton[data-copy-state="failed"] {
+  border-color: rgba(239, 68, 68, 0.7);
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+}
+
+/* Chế độ thẻ gọn */
+.qr-upload-card.is-compact {
+  gap: 0.65rem;
+  padding: 0.85rem;
+}
+
+.qr-upload-card.is-compact .qr-drop-zone {
+  padding: 0.75rem 0.9rem;
+}
+
+.qr-upload-card.is-compact .qr-preview-canvas {
+  max-height: 220px;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
   .qr-upload-card {
     padding: 0.9rem;
@@ -435,148 +528,6 @@
   }
 }
 
-/* Tôn trọng chế độ giảm chuyển động của hệ thống */
-@media (prefers-reduced-motion: reduce) {
-  .qr-upload-card,
-  .qr-upload-card *,
-  .qr-upload-card *::before,
-  .qr-upload-card *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-@keyframes qrCopyPop {
-  0% {
-    transform: scale(0.96);
-  }
-  60% {
-    transform: scale(1.03);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-/* Trạng thái nút sao chép mã QR */
-.qr-upload-card #copyQrButton[data-copy-state="copied"] {
-  border-color: rgba(16, 185, 129, 0.7);
-  background-color: rgba(16, 185, 129, 0.14);
-  color: #047857;
-  animation: qrCopyPop 0.25s ease;
-}
-
-.qr-upload-card #copyQrButton[data-copy-state="failed"] {
-  border-color: rgba(239, 68, 68, 0.7);
-  background-color: rgba(239, 68, 68, 0.14);
-  color: #b91c1c;
-}
-
-/* Họa tiết caro nhẹ giúp soi ảnh QR nền trong suốt hoặc viền sát mép */
-.qr-upload-card .qr-preview-container {
-  background-image:
-    linear-gradient(45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-}
-
-/* Phân tách màu viền trái cho khung thông tin kết quả đọc QR */
-.qr-upload-card #qrInfo.note[data-info-state="success"] {
-  border-left-color: #10b981;
-  background-color: rgba(16, 185, 129, 0.06);
-}
-
-.qr-upload-card #qrInfo.note[data-info-state="error"] {
-  border-left-color: #ef4444;
-  background-color: rgba(239, 68, 68, 0.06);
-}
-
-/* Hỗ trợ chế độ thẻ gọn nếu cần áp dụng thêm class .is-compact */
-.qr-upload-card.is-compact {
-  gap: 0.65rem;
-  padding: 0.85rem;
-}
-
-.qr-upload-card.is-compact .qr-drop-zone {
-  padding: 0.75rem 0.9rem;
-}
-
-.qr-upload-card.is-compact .qr-preview-canvas {
-  max-height: 220px;
-}
-
-/* Hỗ trợ in ấn / xuất báo cáo gọn gàng */
-@media print {
-  .qr-upload-card .qr-actions,
-  .qr-upload-card .qr-preview-tools,
-  .qr-upload-card input[type="file"] {
-    display: none !important;
-  }
-
-  .qr-upload-card {
-    box-shadow: none !important;
-    border: 1px solid #cbd5e1 !important;
-  }
-}
-.qr-upload-card .qr-mini-btn[aria-pressed="true"] {
-  border-color: #0d9488;
-  background-color: rgba(13, 148, 136, 0.18);
-  color: #0f766e;
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(13, 148, 136, 0.35);
-}
-
-/* Viền focus rõ ràng khi điều hướng bàn phím vào vùng kéo thả */
-.qr-upload-card .qr-drop-zone:focus-visible {
-  border-color: #0d9488;
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.22);
-}
-
-/* Tối ưu độ tương phản khi hệ thống bật Dark Mode */
-@media (prefers-color-scheme: dark) {
-  .qr-upload-card #qrStatusBadge[data-qr-state="ready"] {
-    color: #5eead4;
-  }
-
-  .qr-upload-card #qrStatusBadge[data-qr-state="success"],
-  .qr-upload-card #copyQrButton[data-copy-state="copied"] {
-    color: #6ee7b7;
-  }
-
-  .qr-upload-card #qrStatusBadge[data-qr-state="error"],
-  .qr-upload-card #copyQrButton[data-copy-state="failed"] {
-    color: #fca5a5;
-  }
-
-  .qr-upload-card .qr-mini-btn[aria-pressed="true"] {
-    color: #5eead4;
-    background-color: rgba(20, 184, 166, 0.22);
-  }
-}
-/* Trạng thái đang đọc / đang xử lý */
-.qr-upload-card #qrStatusBadge[data-qr-state="loading"] {
-  background-color: rgba(245, 158, 11, 0.16);
-  border-color: rgba(245, 158, 11, 0.65);
-  color: #b45309;
-}
-
-.qr-upload-card #qrInfo.note[data-info-state="loading"] {
-  border-left-color: #f59e0b;
-  background-color: rgba(245, 158, 11, 0.06);
-}
-
-/* Trạng thái nút hành động khi bị vô hiệu hóa */
-.qr-upload-card .qr-actions .button:disabled {
-  opacity: 0.48;
-  cursor: not-allowed;
-  box-shadow: none;
-  transform: none;
-}
-
-/* Màn hình siêu nhỏ (<= 360px) */
 @media (max-width: 360px) {
   .qr-upload-card {
     padding: 0.75rem;
@@ -597,9 +548,57 @@
   }
 }
 
-/* Dark mode cho trạng thái đang xử lý */
+/* Dark mode */
 @media (prefers-color-scheme: dark) {
+  .qr-upload-card #qrStatusBadge[data-qr-state="ready"] {
+    color: #5eead4;
+  }
+
   .qr-upload-card #qrStatusBadge[data-qr-state="loading"] {
     color: #fcd34d;
+  }
+
+  .qr-upload-card #qrStatusBadge[data-qr-state="success"],
+  .qr-upload-card #copyQrButton[data-copy-state="copied"] {
+    color: #6ee7b7;
+  }
+
+  .qr-upload-card #qrStatusBadge[data-qr-state="error"],
+  .qr-upload-card #copyQrButton[data-copy-state="failed"] {
+    color: #fca5a5;
+  }
+
+  .qr-upload-card .qr-meta-chip[data-dim-warning="true"] {
+    color: #fcd34d;
+  }
+
+  .qr-upload-card .qr-mini-btn[aria-pressed="true"] {
+    color: #5eead4;
+    background-color: rgba(20, 184, 166, 0.22);
+  }
+}
+
+/* Giảm chuyển động & in ấn */
+@media (prefers-reduced-motion: reduce) {
+  .qr-upload-card,
+  .qr-upload-card *,
+  .qr-upload-card *::before,
+  .qr-upload-card *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .qr-upload-card .qr-actions,
+  .qr-upload-card .qr-preview-tools,
+  .qr-upload-card input[type="file"] {
+    display: none !important;
+  }
+
+  .qr-upload-card {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
   }
 }
