@@ -169,6 +169,7 @@
               let tempUrl = '';
               let loadedImage = null;
               let rotationDeg = 0;
+              let copyTimer = null;
 
               function setBadge(text, state) {
                 if (!badge) return;
@@ -199,6 +200,41 @@
                 if (rotateBtn) rotateBtn.disabled = !enabled;
                 if (zoomBtn) zoomBtn.disabled = !enabled;
                 if (downloadBtn) downloadBtn.disabled = !enabled;
+              }
+
+              function extractQrPayload(rawText) {
+                const cleaned = (rawText || '').trim();
+                if (!cleaned) return '';
+                const colonIndex = cleaned.indexOf(':');
+                if (colonIndex !== -1) {
+                  const afterColon = cleaned.slice(colonIndex + 1).trim();
+                  const splitSegment = afterColon.split(/\s+[—|]\s+/)[0].trim();
+                  if (splitSegment) return splitSegment;
+                }
+                return cleaned;
+              }
+
+              async function copyTextSafe(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                  await navigator.clipboard.writeText(text);
+                  return;
+                }
+
+                const helper = document.createElement('textarea');
+                helper.value = text;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.top = '-9999px';
+                helper.style.opacity = '0';
+                document.body.appendChild(helper);
+                helper.select();
+                helper.setSelectionRange(0, helper.value.length);
+
+                const succeeded = document.execCommand('copy');
+                document.body.removeChild(helper);
+                if (!succeeded) {
+                  throw new Error('Fallback copy failed');
+                }
               }
 
               function renderImageToCanvas(img, deg) {
@@ -259,6 +295,11 @@
                 rotationDeg = 0;
                 isExpanded = false;
 
+                if (copyTimer) {
+                  clearTimeout(copyTimer);
+                  copyTimer = null;
+                }
+
                 if (fileMeta) fileMeta.textContent = 'Chưa chọn tệp nào (hỗ trợ PNG/JPEG, tối đa 5 MB).';
                 if (typeChip) typeChip.textContent = 'Định dạng: --';
                 if (sizeChip) sizeChip.textContent = 'Dung lượng: --';
@@ -297,7 +338,9 @@
                   return;
                 }
 
-                const ext = file.type === 'image/png' ? 'PNG' : (file.type === 'image/jpeg' ? 'JPEG' : (file.type || 'Không rõ'));
+                const ext = file.type === 'image/png'
+                  ? 'PNG'
+                  : (file.type === 'image/jpeg' ? 'JPEG' : (file.type || 'Không rõ'));
                 const sizeText = formatBytes(file.size);
 
                 if (typeChip) typeChip.textContent = `Định dạng: ${ext}`;
@@ -341,6 +384,14 @@
                   const files = e.dataTransfer && e.dataTransfer.files;
                   if (!files || !files.length) return;
                   assignFile(files[0]);
+                });
+
+                dropZone.addEventListener('keydown', (e) => {
+                  if (e.target === fileInput) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInput.click();
+                  }
                 });
               }
 
@@ -455,25 +506,28 @@
                 }
 
                 copyBtn.addEventListener('click', async () => {
-                  const raw = (qrInfo.textContent || '').trim();
-                  const match = raw.match(/:\s*([^\s—|]+)/);
-                  const codeToCopy = match ? match[1] : raw;
+                  const codeToCopy = extractQrPayload(qrInfo.textContent || '');
+                  if (!codeToCopy) return;
+
+                  if (copyTimer) {
+                    clearTimeout(copyTimer);
+                    copyTimer = null;
+                  }
+
                   try {
-                    await navigator.clipboard.writeText(codeToCopy);
+                    await copyTextSafe(codeToCopy);
                     copyBtn.textContent = 'Đã sao chép';
                     copyBtn.dataset.copyState = 'copied';
-                    setTimeout(() => {
-                      copyBtn.textContent = 'Sao chép mã';
-                      copyBtn.dataset.copyState = 'idle';
-                    }, 1500);
                   } catch (_) {
                     copyBtn.textContent = 'Không chép được';
                     copyBtn.dataset.copyState = 'failed';
-                    setTimeout(() => {
-                      copyBtn.textContent = 'Sao chép mã';
-                      copyBtn.dataset.copyState = 'idle';
-                    }, 1500);
                   }
+
+                  copyTimer = setTimeout(() => {
+                    copyBtn.textContent = 'Sao chép mã';
+                    copyBtn.dataset.copyState = 'idle';
+                    copyTimer = null;
+                  }, 1500);
                 });
               }
             })();
