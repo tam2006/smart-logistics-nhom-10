@@ -193,9 +193,15 @@
         </section>
 
         <section class="card qr-upload-card">
-          <div class="section-heading">
-            <span class="step">03</span>
-            <h2>Đọc một ảnh QR</h2>
+          <div class="section-heading qr-heading">
+            <div>
+              <span class="step">03</span>
+              <h2>Đọc một ảnh QR</h2>
+            </div>
+
+            <span id="qrStatusBadge" class="count-badge" role="status">
+              Chờ chọn ảnh
+            </span>
           </div>
 
           <form id="qrForm" class="qr-form-group">
@@ -208,11 +214,11 @@
               required
             >
 
-            <p id="qrFileMeta" class="muted small" aria-live="polite">
-              Chưa chọn tệp nào.
+            <p id="qrFileMeta" class="muted small qr-file-meta" aria-live="polite">
+              Chưa chọn tệp nào (hỗ trợ PNG/JPEG, tối đa 5 MB).
             </p>
 
-            <div class="actions">
+            <div class="actions qr-actions">
               <button
                 id="readQrButton"
                 class="button secondary"
@@ -226,7 +232,7 @@
                 id="clearQrButton"
                 class="button danger"
                 type="button"
-                onclick="const input = document.getElementById('qrFile'); const canvas = document.getElementById('qrPreview'); const meta = document.getElementById('qrFileMeta'); const info = document.getElementById('qrInfo'); const procBtn = document.getElementById('processQrButton'); const readBtn = document.getElementById('readQrButton'); if (input) input.value = ''; if (canvas) { canvas.hidden = true; const ctx = canvas.getContext('2d'); if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); } if (meta) meta.textContent = 'Chưa chọn tệp nào.'; if (info) info.textContent = 'Chưa đọc ảnh. Thao tác đọc ảnh chưa ghi lịch sử.'; if (readBtn) readBtn.disabled = true; if (procBtn) procBtn.disabled = true;"
+                onclick="const input = document.getElementById('qrFile'); const canvas = document.getElementById('qrPreview'); const meta = document.getElementById('qrFileMeta'); const previewMeta = document.getElementById('qrPreviewMeta'); const badge = document.getElementById('qrStatusBadge'); const info = document.getElementById('qrInfo'); const procBtn = document.getElementById('processQrButton'); const readBtn = document.getElementById('readQrButton'); if (input) input.value = ''; if (canvas) { canvas.hidden = true; const ctx = canvas.getContext('2d'); if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); } if (meta) meta.textContent = 'Chưa chọn tệp nào (hỗ trợ PNG/JPEG, tối đa 5 MB).'; if (previewMeta) previewMeta.textContent = 'Chưa có khung xem trước.'; if (badge) badge.textContent = 'Chờ chọn ảnh'; if (info) info.textContent = 'Chưa đọc ảnh. Thao tác đọc ảnh chưa ghi lịch sử.'; if (readBtn) readBtn.disabled = true; if (procBtn) procBtn.disabled = true;"
               >
                 Xóa ảnh
               </button>
@@ -237,13 +243,19 @@
             Nhận ảnh PNG hoặc JPEG, tối đa 5 MB. Đọc ảnh để xem nội dung trước khi xử lý.
           </p>
 
-          <div class="qr-preview-container">
-            <canvas
-              id="qrPreview"
-              style="max-width:100%;max-height:300px;object-fit:contain"
-              hidden
-              aria-label="Ảnh đang được đọc QR"
-            ></canvas>
+          <div class="qr-preview-box">
+            <p id="qrPreviewMeta" class="muted small qr-preview-label">
+              Chưa có khung xem trước.
+            </p>
+
+            <div class="qr-preview-container">
+              <canvas
+                id="qrPreview"
+                style="max-width:100%;max-height:300px;object-fit:contain"
+                hidden
+                aria-label="Ảnh đang được đọc QR"
+              ></canvas>
+            </div>
           </div>
 
           <p id="qrInfo" class="note" aria-live="polite">
@@ -258,6 +270,49 @@
           >
             Xử lý mã QR
           </button>
+
+          <script>
+            (function () {
+              const fileInput = document.getElementById('qrFile');
+              const fileMeta = document.getElementById('qrFileMeta');
+              const previewMeta = document.getElementById('qrPreviewMeta');
+              const badge = document.getElementById('qrStatusBadge');
+              const readBtn = document.getElementById('readQrButton');
+
+              if (!fileInput) return;
+
+              fileInput.addEventListener('change', () => {
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) {
+                  if (fileMeta) fileMeta.textContent = 'Chưa chọn tệp nào (hỗ trợ PNG/JPEG, tối đa 5 MB).';
+                  if (badge) badge.textContent = 'Chờ chọn ảnh';
+                  return;
+                }
+
+                const sizeMB = file.size / (1024 * 1024);
+                const sizeText = sizeMB >= 1 ? `${sizeMB.toFixed(2)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+                const isTooLarge = file.size > 5 * 1024 * 1024;
+
+                if (fileMeta) {
+                  fileMeta.textContent = isTooLarge
+                    ? `Tệp: ${file.name} (${sizeText}) — Vượt quá giới hạn 5 MB!`
+                    : `Tệp: ${file.name} (${sizeText}) — Hợp lệ`;
+                }
+
+                if (previewMeta) {
+                  previewMeta.textContent = `Khung xem trước: ${file.name}`;
+                }
+
+                if (badge) {
+                  badge.textContent = isTooLarge ? 'Quá 5 MB' : 'Đã chọn ảnh';
+                }
+
+                if (readBtn && !isTooLarge) {
+                  readBtn.disabled = false;
+                }
+              });
+            })();
+          </script>
         </section>
 
         <section class="card">
