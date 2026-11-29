@@ -1,4 +1,4 @@
-<section class="card qr-upload-card" aria-label="Đọc một ảnh QR">
+<section id="qrUploadCard" class="card qr-upload-card" aria-label="Đọc một ảnh QR">
           <div class="section-heading qr-heading">
             <div class="qr-title-group">
               <span class="step">03</span>
@@ -72,6 +72,15 @@
 
               <div class="qr-preview-tools">
                 <button
+                  id="qrRotateButton"
+                  class="qr-mini-btn"
+                  type="button"
+                  disabled
+                >
+                  Xoay 90°
+                </button>
+
+                <button
                   id="qrZoomButton"
                   class="qr-mini-btn"
                   type="button"
@@ -134,6 +143,7 @@
               const MAX_SIZE = 5 * 1024 * 1024;
               const VALID_TYPES = ['image/png', 'image/jpeg'];
 
+              const card = document.getElementById('qrUploadCard');
               const dropZone = document.getElementById('qrDropZone');
               const fileInput = document.getElementById('qrFile');
               const fileMeta = document.getElementById('qrFileMeta');
@@ -146,6 +156,7 @@
               const clearBtn = document.getElementById('clearQrButton');
               const processBtn = document.getElementById('processQrButton');
               const copyBtn = document.getElementById('copyQrButton');
+              const rotateBtn = document.getElementById('qrRotateButton');
               const zoomBtn = document.getElementById('qrZoomButton');
               const downloadBtn = document.getElementById('qrDownloadButton');
               const qrInfo = document.getElementById('qrInfo');
@@ -156,6 +167,8 @@
               let isExpanded = false;
               let currentDims = '';
               let tempUrl = '';
+              let loadedImage = null;
+              let rotationDeg = 0;
 
               function setBadge(text, state) {
                 if (!badge) return;
@@ -182,18 +195,53 @@
                 return `${Math.max(1, Math.round(bytes / 1024))} KB`;
               }
 
-              function loadDimensions(file) {
+              function togglePreviewTools(enabled) {
+                if (rotateBtn) rotateBtn.disabled = !enabled;
+                if (zoomBtn) zoomBtn.disabled = !enabled;
+                if (downloadBtn) downloadBtn.disabled = !enabled;
+              }
+
+              function renderImageToCanvas(img, deg) {
+                if (!canvas || !img) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                const normalized = ((deg % 360) + 360) % 360;
+                const swap = normalized === 90 || normalized === 270;
+                const w = swap ? img.naturalHeight : img.naturalWidth;
+                const h = swap ? img.naturalWidth : img.naturalHeight;
+
+                canvas.width = w;
+                canvas.height = h;
+                ctx.save();
+                ctx.clearRect(0, 0, w, h);
+                ctx.translate(w / 2, h / 2);
+                ctx.rotate((normalized * Math.PI) / 180);
+                ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+                ctx.restore();
+
+                canvas.hidden = false;
+                togglePreviewTools(true);
+              }
+
+              function loadPreviewAndDimensions(file, shouldRender) {
                 clearTempUrl();
                 currentDims = '';
+                loadedImage = null;
+                rotationDeg = 0;
                 if (dimChip) dimChip.textContent = 'Kích thước: --';
 
                 tempUrl = URL.createObjectURL(file);
                 const img = new Image();
                 img.onload = function () {
+                  loadedImage = img;
                   currentDims = `${img.naturalWidth} × ${img.naturalHeight} px`;
                   if (dimChip) dimChip.textContent = `Kích thước: ${currentDims}`;
-                  if (previewMeta && (!canvas || canvas.hidden)) {
+                  if (previewMeta) {
                     previewMeta.textContent = `Khung xem trước: ${file.name} (${currentDims})`;
+                  }
+                  if (shouldRender) {
+                    renderImageToCanvas(img, 0);
                   }
                   clearTempUrl();
                 };
@@ -207,6 +255,8 @@
               function resetPreviewUI() {
                 clearTempUrl();
                 currentDims = '';
+                loadedImage = null;
+                rotationDeg = 0;
                 isExpanded = false;
 
                 if (fileMeta) fileMeta.textContent = 'Chưa chọn tệp nào (hỗ trợ PNG/JPEG, tối đa 5 MB).';
@@ -222,13 +272,9 @@
                   canvas.classList.remove('is-expanded');
                   canvas.style.maxHeight = '300px';
                 }
-                if (zoomBtn) {
-                  zoomBtn.textContent = 'Phóng to khung';
-                  zoomBtn.disabled = true;
-                }
-                if (downloadBtn) {
-                  downloadBtn.disabled = true;
-                }
+                if (zoomBtn) zoomBtn.textContent = 'Phóng to khung';
+                togglePreviewTools(false);
+
                 if (copyBtn) {
                   copyBtn.disabled = true;
                   copyBtn.textContent = 'Sao chép mã';
@@ -273,7 +319,7 @@
                 }
                 if (previewMeta) previewMeta.textContent = `Khung xem trước: ${file.name}`;
                 setBadge(isTooLarge ? 'Quá 5 MB' : 'Đã chọn ảnh', isTooLarge ? 'error' : 'ready');
-                loadDimensions(file);
+                loadPreviewAndDimensions(file, !isTooLarge);
               });
 
               if (dropZone) {
@@ -296,8 +342,10 @@
                   if (!files || !files.length) return;
                   assignFile(files[0]);
                 });
+              }
 
-                dropZone.addEventListener('paste', (e) => {
+              if (card) {
+                card.addEventListener('paste', (e) => {
                   const items = e.clipboardData && e.clipboardData.items;
                   if (!items) return;
                   for (const item of items) {
@@ -310,6 +358,17 @@
                         break;
                       }
                     }
+                  }
+                });
+              }
+
+              if (rotateBtn && canvas) {
+                rotateBtn.addEventListener('click', () => {
+                  if (!loadedImage) return;
+                  rotationDeg = (rotationDeg + 90) % 360;
+                  renderImageToCanvas(loadedImage, rotationDeg);
+                  if (previewMeta && currentDims) {
+                    previewMeta.textContent = `Đang xem trước (${currentDims} • Xoay ${rotationDeg}°)`;
                   }
                 });
               }
@@ -361,10 +420,9 @@
                   const hasPreview = Boolean(canvas && !canvas.hidden);
 
                   copyBtn.disabled = !hasCode;
-                  if (zoomBtn) zoomBtn.disabled = !hasPreview;
-                  if (downloadBtn) downloadBtn.disabled = !hasPreview;
+                  togglePreviewTools(hasPreview);
 
-                  if (hasPreview && currentDims && previewMeta) {
+                  if (hasPreview && currentDims && previewMeta && rotationDeg === 0) {
                     previewMeta.textContent = `Đang xem trước (${currentDims})`;
                   }
 
