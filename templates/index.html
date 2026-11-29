@@ -114,12 +114,20 @@
 
               if (!fileInput) return;
 
-              function updateFileUI(file) {
+              function resetPreviewUI() {
+                if (fileMeta) fileMeta.textContent = 'Chưa chọn tệp nào (hỗ trợ PNG/JPEG, tối đa 5 MB).';
+                if (previewMeta) previewMeta.textContent = 'Chưa có khung xem trước.';
+                if (badge) badge.textContent = 'Chờ chọn ảnh';
+                if (copyBtn) {
+                  copyBtn.disabled = true;
+                  copyBtn.textContent = 'Sao chép mã';
+                }
+              }
+
+              fileInput.addEventListener('change', () => {
+                const file = fileInput.files && fileInput.files[0];
                 if (!file) {
-                  if (fileMeta) fileMeta.textContent = 'Chưa chọn tệp nào (hỗ trợ PNG/JPEG, tối đa 5 MB).';
-                  if (previewMeta) previewMeta.textContent = 'Chưa có khung xem trước.';
-                  if (badge) badge.textContent = 'Chờ chọn ảnh';
-                  if (copyBtn) copyBtn.disabled = true;
+                  resetPreviewUI();
                   return;
                 }
 
@@ -127,7 +135,6 @@
                 if (!validTypes.includes(file.type)) {
                   if (fileMeta) fileMeta.textContent = `Tệp "${file.name}" không đúng định dạng PNG hoặc JPEG.`;
                   if (badge) badge.textContent = 'Sai định dạng';
-                  if (readBtn) readBtn.disabled = true;
                   return;
                 }
 
@@ -142,30 +149,14 @@
                     ? `Tệp: ${file.name} (${sizeText}) — Vượt quá giới hạn 5 MB!`
                     : `Tệp: ${file.name} (${sizeText}) — Hợp lệ`;
                 }
-
-                if (previewMeta) {
-                  previewMeta.textContent = `Khung xem trước: ${file.name}`;
-                }
-
-                if (badge) {
-                  badge.textContent = isTooLarge ? 'Quá 5 MB' : 'Đã chọn ảnh';
-                }
-
-                if (readBtn) {
-                  readBtn.disabled = isTooLarge;
-                }
-              }
-
-              fileInput.addEventListener('change', () => {
-                const file = fileInput.files && fileInput.files[0];
-                updateFileUI(file);
+                if (previewMeta) previewMeta.textContent = `Khung xem trước: ${file.name}`;
+                if (badge) badge.textContent = isTooLarge ? 'Quá 5 MB' : 'Đã chọn ảnh';
               });
 
               if (dropZone) {
                 ['dragenter', 'dragover'].forEach((evt) => {
                   dropZone.addEventListener(evt, (e) => {
                     e.preventDefault();
-                    e.stopPropagation();
                     dropZone.classList.add('is-dragover');
                   });
                 });
@@ -173,7 +164,6 @@
                 ['dragleave', 'drop'].forEach((evt) => {
                   dropZone.addEventListener(evt, (e) => {
                     e.preventDefault();
-                    e.stopPropagation();
                     dropZone.classList.remove('is-dragover');
                   });
                 });
@@ -196,16 +186,10 @@
                     const ctx = canvas.getContext('2d');
                     if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
                   }
-                  if (qrInfo) {
-                    qrInfo.textContent = 'Chưa đọc ảnh. Thao tác đọc ảnh chưa ghi lịch sử.';
-                  }
+                  if (qrInfo) qrInfo.textContent = 'Chưa đọc ảnh. Thao tác đọc ảnh chưa ghi lịch sử.';
                   if (readBtn) readBtn.disabled = true;
                   if (processBtn) processBtn.disabled = true;
-                  if (copyBtn) {
-                    copyBtn.disabled = true;
-                    copyBtn.textContent = 'Sao chép mã';
-                  }
-                  updateFileUI(null);
+                  resetPreviewUI();
                 });
               }
 
@@ -214,6 +198,7 @@
                   const text = (qrInfo.textContent || '').trim();
                   const hasCode = Boolean(processBtn && !processBtn.disabled);
                   copyBtn.disabled = !hasCode;
+
                   if (hasCode && badge) {
                     badge.textContent = 'Đã đọc mã QR';
                   } else if (text.toLowerCase().includes('lỗi') || text.toLowerCase().includes('không đọc')) {
@@ -229,9 +214,7 @@
                   try {
                     await navigator.clipboard.writeText(codeToCopy);
                     copyBtn.textContent = 'Đã sao chép';
-                    setTimeout(() => {
-                      copyBtn.textContent = 'Sao chép mã';
-                    }, 1500);
+                    setTimeout(() => { copyBtn.textContent = 'Sao chép mã'; }, 1500);
                   } catch (_) {
                     copyBtn.textContent = 'Không chép được';
                   }
