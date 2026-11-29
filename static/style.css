@@ -446,3 +446,78 @@
     transition-duration: 0.01ms !important;
   }
 }
+@keyframes qrCopyPop {
+  0% {
+    transform: scale(0.96);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Trạng thái nút sao chép mã QR */
+.qr-upload-card #copyQrButton[data-copy-state="copied"] {
+  border-color: rgba(16, 185, 129, 0.7);
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  animation: qrCopyPop 0.25s ease;
+}
+
+.qr-upload-card #copyQrButton[data-copy-state="failed"] {
+  border-color: rgba(239, 68, 68, 0.7);
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+}
+
+/* Họa tiết caro nhẹ giúp soi ảnh QR nền trong suốt hoặc viền sát mép */
+.qr-upload-card .qr-preview-container {
+  background-image:
+    linear-gradient(45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Phân tách màu viền trái cho khung thông tin kết quả đọc QR */
+.qr-upload-card #qrInfo.note[data-info-state="success"] {
+  border-left-color: #10b981;
+  background-color: rgba(16, 185, 129, 0.06);
+}
+
+.qr-upload-card #qrInfo.note[data-info-state="error"] {
+  border-left-color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.06);
+}
+
+/* Hỗ trợ chế độ thẻ gọn nếu cần áp dụng thêm class .is-compact */
+.qr-upload-card.is-compact {
+  gap: 0.65rem;
+  padding: 0.85rem;
+}
+
+.qr-upload-card.is-compact .qr-drop-zone {
+  padding: 0.75rem 0.9rem;
+}
+
+.qr-upload-card.is-compact .qr-preview-canvas {
+  max-height: 220px;
+}
+
+/* Hỗ trợ in ấn / xuất báo cáo gọn gàng */
+@media print {
+  .qr-upload-card .qr-actions,
+  .qr-upload-card .qr-preview-tools,
+  .qr-upload-card input[type="file"] {
+    display: none !important;
+  }
+
+  .qr-upload-card {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+}
