@@ -10,11 +10,11 @@ from uuid import uuid4
 
 from flask import Flask
 
-import init_tracking
+from scripts import init_tracking
 import session_routes
 
 from history_routes import history_api
-from nang_cap_xu_ly import upgrade
+from scripts.nang_cap_xu_ly import upgrade
 
 
 class CompletionTests(unittest.TestCase):

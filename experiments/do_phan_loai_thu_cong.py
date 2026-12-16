@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
 
-from xuat_va_doi_chieu import doc_dap_an, ghi_csv
+from experiments.xuat_va_doi_chieu import doc_dap_an, ghi_csv
 
 
 BASE = Path(__file__).resolve().parent

@@ -9,7 +9,7 @@ import app as app_module
 import session_routes
 
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 ORIGINAL_DB = BASE / "instance" / "smartlogistics.db"
 
 

@@ -2,7 +2,7 @@ import csv
 import unicodedata
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 RAW = BASE / "data" / "raw"
 OUTPUT = BASE / "data" / "processed"
 

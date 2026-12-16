@@ -1,3 +1,4 @@
+
 import re
 import sqlite3
 import sys
@@ -7,7 +8,7 @@ from flask import Flask, jsonify, render_template, request
 
 from session_routes import session_api
 from history_routes import history_api
-from khoi_tao_project import (
+from scripts.khoi_tao_project import (
     LoiKhoiTao,
     dam_bao_san_sang_cho_web,
 )

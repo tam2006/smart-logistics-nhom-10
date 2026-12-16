@@ -10,8 +10,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from nhap_so_do import gan, luu, nhap, van_ban
-
+from experiments.nhap_so_do import gan, luu, nhap, van_ban
 
 BASE = Path(__file__).resolve().parent
 

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 DB_PATH = BASE / "instance" / "smartlogistics.db"
 
 SCHEMA = """
