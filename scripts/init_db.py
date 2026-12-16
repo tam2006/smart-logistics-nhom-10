@@ -2,7 +2,7 @@ import csv
 import sqlite3
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 PROCESSED = BASE / "data" / "processed"
 DB_FOLDER = BASE / "instance"
 DB_PATH = DB_FOLDER / "smartlogistics.db"

@@ -6,9 +6,8 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
-from nhap_so_do import doc_lai, gan, html_so_do
-from xuat_va_doi_chieu import doi_chieu, ghi_csv, thong_ke, ti_le
-
+from experiments.nhap_so_do import doc_lai, gan, html_so_do
+from experiments.xuat_va_doi_chieu import doi_chieu, ghi_csv, thong_ke, ti_le
 
 BASE = Path(__file__).resolve().parent
 MANUAL_TYPE = "manual_code_lookup_to_gate_click"

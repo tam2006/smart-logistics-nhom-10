@@ -1,7 +1,7 @@
 import sqlite3
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 DB_PATH = BASE / "instance" / "smartlogistics.db"
 
 

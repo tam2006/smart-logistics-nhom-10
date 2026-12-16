@@ -4,7 +4,7 @@ from threading import Barrier
 from uuid import uuid4
 
 import app as app_module
-import test_destination_errors as destination_tests
+from tests import test_destination_errors as destination_tests
 
 
 class ConcurrentRequestTests(unittest.TestCase):

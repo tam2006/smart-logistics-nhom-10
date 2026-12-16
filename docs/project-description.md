@@ -1,6 +1,6 @@
 # DEFINE — Đồ án Smart Logistics nhóm 10
 
-Trạng thái: Bản dự thảo để nhóm rà soát và thống nhất.
+Cập nhật tài liệu: 13/12/2026. Phạm vi và tiêu chí nghiệm thu của nhóm.
 Tài liệu xác định yêu cầu và tiêu chí hoàn thành, không thay thế kết quả kiểm thử.
 
 ## 1. Tên đề tài

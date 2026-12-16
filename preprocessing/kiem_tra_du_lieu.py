@@ -8,7 +8,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 RAW = BASE / "data" / "raw"
 
 COT_KIEN = {

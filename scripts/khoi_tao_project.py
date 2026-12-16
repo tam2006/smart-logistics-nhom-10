@@ -1,6 +1,6 @@
 """Khởi tạo Smart Logistics bằng một lệnh.
 
-python khoi_tao_project.py:
+python -m scripts.khoi_tao_project:
     Chỉ khởi tạo khi database chưa tồn tại.
 
 dam_bao_san_sang_cho_web():
@@ -14,18 +14,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 DB_PATH = BASE / "instance" / "smartlogistics.db"
 DATA_PATH = BASE / "data" / "reference"
 
 CAC_BUOC = (
     (
         "Chuẩn bị dữ liệu ứng dụng",
-        "chuan_bi_du_lieu_ung_dung.py",
+        "preprocessing/chuan_bi_du_lieu_ung_dung.py",
     ),
-    ("Khởi tạo database", "init_db.py"),
-    ("Khởi tạo tracking", "init_tracking.py"),
-    ("Nâng cấp xử lý", "nang_cap_xu_ly.py"),
+    ("Khởi tạo database", "scripts/init_db.py"),
+    ("Khởi tạo tracking", "scripts/init_tracking.py"),
+    ("Nâng cấp xử lý", "scripts/nang_cap_xu_ly.py"),
 )
 
 COT_KIEN = {

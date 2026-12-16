@@ -1,6 +1,6 @@
 # DESIGN — Đồ án Smart Logistics nhóm 10
 
-Trạng thái: Bản dự thảo thiết kế chung.
+Cập nhật: 13/12/2026 — cấu trúc sau refactor.
 Căn cứ yêu cầu: project-description.md.
 
 Tài liệu mô tả cấu trúc mà nhóm dùng để hoàn thiện và kiểm tra demo.
@@ -75,66 +75,42 @@ Kết quả nghiệm thu được ghi riêng trong implementation-status.md.
 
 ### Cây thư mục và vai trò
 
-Cấu trúc dưới đây giữ cách tổ chức source đang sử dụng.
-Các file Python hiện nằm ở thư mục gốc; không yêu cầu chuyển sang src/.
-
 ```text
 SmartLogisticsQR_Project/
-├── docs/                            # Yêu cầu, thiết kế và tiến độ
-│   ├── project-description.md       # Define: phạm vi và tiêu chí hoàn thành
-│   ├── system-design.md             # Design: kiến trúc, cấu trúc và pipeline
-│   └── implementation-status.md     # Trạng thái và bằng chứng kiểm tra
-│
-├── data/                            # Dữ liệu đầu vào và dữ liệu phục vụ bài toán
-│
-├── instance/                        # Dữ liệu lưu khi chạy trên máy
-│   └── smartlogistics.db            # SQLite: kiện, quy tắc, phiên và lịch sử
-│
-├── reports/                         # Báo cáo và bằng chứng của từng lần xuất
-│
-├── static/                          # Tài nguyên chạy phía trình duyệt
-│   ├── app.js                       # Điều phối giao diện, phiên, QR và mô phỏng
-│   ├── qr_decoder.js                # Hàm đọc QR dùng chung
-│   ├── gate_stats.js                # Hiển thị số kiện từng cửa
-│   ├── qr_evaluation.html           # Trang đánh giá đọc QR độc lập
-│   ├── style.css                    # Định dạng giao diện
-│   └── vendor/                      # Thư viện trình duyệt, gồm jsQR
-│
-├── templates/
-│   └── index.html                   # Giao diện chính do Flask phục vụ
-│
-├── app.py                           # Điểm khởi động ứng dụng Flask
-├── session_routes.py                # API tạo, liệt kê và đóng phiên
-├── history_routes.py                # Prepare, complete, lịch sử và số đo
-│
-├── chuan_bi_du_lieu_ung_dung.py      # Chuẩn bị dữ liệu cho ứng dụng
-├── lam_sach_du_lieu.py               # Làm sạch dữ liệu
-├── kiem_tra_du_lieu.py               # Kiểm tra dữ liệu; đối chiếu bản bàn giao
-├── init_db.py                       # Khởi tạo dữ liệu tra cứu theo script
-├── init_tracking.py                 # Khởi tạo phần theo dõi phiên và lịch sử
-├── nang_cap_xu_ly.py                 # Nâng cấp cấu trúc lưu xử lý
-│
-├── do_phan_loai_thu_cong.py          # Bài đo baseline thủ công
-├── doi_chieu_du_lieu.py              # Công cụ đối chiếu dữ liệu
-├── xuat_va_doi_chieu.py              # Xuất lịch sử và đối chiếu đáp án
-├── nhap_so_do.py                     # Kiểm tra số đo và tệp nguồn
-├── tong_hop_danh_gia.py              # Tổng hợp số liệu và báo cáo HTML
-│
-├── test_completion_flow.py          # Kiểm thử hoàn tất, số đo và hoàn tác
-├── test_concurrent_requests.py      # Kiểm thử yêu cầu đồng thời và gửi lại
-├── test_destination_errors.py       # Kiểm thử lỗi dữ liệu điểm đến
-│
-├── requirements.txt                 # Thư viện Python của dự án
-├── README.md                        # Giới thiệu và hướng dẫn chạy
-└── .gitignore                       # Quy định loại trừ file khỏi Git
+├── data/                      # raw, processed, reference
+├── docs/                      # Tài liệu kỹ thuật
+├── experiments/               # Thực nghiệm và báo cáo
+│   ├── do_phan_loai_thu_cong.py
+│   ├── doi_chieu_du_lieu.py
+│   ├── nhap_so_do.py
+│   ├── tong_hop_danh_gia.py
+│   └── xuat_va_doi_chieu.py
+├── instance/                  # SQLite (cục bộ)
+├── preprocessing/             # Chuẩn bị và kiểm tra dữ liệu
+│   ├── lam_sach_du_lieu.py
+│   ├── kiem_tra_du_lieu.py
+│   └── chuan_bi_du_lieu_ung_dung.py
+├── reports/                   # Kết quả thực nghiệm cục bộ
+├── scripts/                   # Khởi tạo và nâng cấp SQLite
+│   ├── khoi_tao_project.py
+│   ├── init_db.py
+│   ├── init_tracking.py
+│   └── nang_cap_xu_ly.py
+├── static/                    # JS, CSS, jsQR, trang đánh giá QR
+├── templates/index.html       # Giao diện chính
+├── tests/                     # 21 bài kiểm thử
+│   ├── test_completion_flow.py
+│   ├── test_concurrent_requests.py
+│   └── test_destination_errors.py
+├── app.py                     # Điểm chạy Flask, API tra cứu
+├── history_routes.py          # Prepare, complete, lịch sử
+├── session_routes.py          # Quản lý phiên
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
-Cây thư mục mô tả các thành phần chính, không liệt kê mọi tệp sinh ra,
-database sao lưu hoặc tài nguyên dữ liệu bên trong.
-
-Tên script thể hiện vai trò tổ chức.
-Chi tiết đầu vào, đầu ra và thứ tự chạy của các script dữ liệu,
-khởi tạo phải được đối chiếu với source và bản bàn giao.
+Các package Python có `__init__.py` để trống. Cây không liệt kê mọi tệp dữ liệu hoặc cache.
 
 ### Tổ chức dữ liệu
 
@@ -154,22 +130,7 @@ Không tự tạo lại dữ liệu hoặc di chuyển tệp chỉ để khớp 
 Nếu source đang dùng đường dẫn khác, cập nhật tài liệu hoặc lập thay đổi
 có kiểm tra đầy đủ các nơi đọc đường dẫn đó.
 
-### Phần dự kiến từ thành viên
-
-| Thành phần dự kiến | Vai trò | Điều kiện ghi vào cấu trúc đã tích hợp |
-|---|---|---|
-| Công cụ khởi tạo bằng một lệnh | Chạy các bước khởi tạo đúng thứ tự | Rà source và thử trên môi trường mới |
-| static/history_filters.js hoặc file tương đương | Lọc lịch sử theo phạm vi đã chốt | Kiểm tra trên toàn bộ lịch sử phiên |
-| static/history_export.js hoặc file tương đương | Xuất CSV trên web | Kiểm tra đủ dữ liệu và xử lý lỗi xuất |
-| Phần kiểm tra dữ liệu bổ sung | Kiểm tra bộ dữ liệu và fixture lỗi | Rà bản bàn giao với script hiện có |
-| Các bài kiểm thử bổ sung | Bổ sung phạm vi còn thiếu | Rà nội dung, tránh trùng và chạy bộ thử liên quan |
-
-Tên file như khoi_tao_project.py, history_filters.js
-và history_export.js phải được xác nhận theo nhánh thành viên.
-
-Không ghi các file dự kiến thành file đã tích hợp.
-Nếu thành viên sửa file đang có, rà thay đổi và tích hợp vào file đó;
-không bắt buộc tạo file mới cho mỗi nhiệm vụ.
+Các phần mở rộng được theo dõi theo bằng chứng tại [Implementation](implementation-status.md). Không suy ra đóng góp cá nhân từ tên file.
 
 ## 4. Thiết kế dữ liệu
 
@@ -317,7 +278,9 @@ không chạy lại mô phỏng và không tạo thêm lượt.
 
 | API | Vai trò |
 |---|---|
-| GET /api/health | Kiểm tra backend theo chức năng hiện có; chi tiết cần đối chiếu app.py |
+| GET /api/health | Kiểm tra kết nối SQLite và số lượng kiện, quy tắc, phiên, lịch sử |
+| GET /api/parcels | Danh sách kiện; lọc subset nếu cần |
+| GET /api/parcels/<code> | Tra cứu và xác định cửa, chưa ghi hoàn tất |
 | POST /api/sessions | Tạo phiên mới |
 | GET /api/sessions | Lấy tối đa 50 phiên gần nhất, kèm số lượt đang chờ và thống kê lịch sử |
 | POST /api/sessions/<session_id>/close | Đóng phiên nếu không còn yêu cầu chưa hoàn tất |
@@ -653,8 +616,7 @@ Hoàn thành một nhiệm vụ không đồng nghĩa hoàn thành toàn bộ đ
 - Chuẩn bị ảnh hợp lệ, ảnh không QR và các dữ liệu lỗi.
 - Chọn đúng phiên; phân biệt bằng ID và số lượt khi tên trùng.
 
-Hướng dẫn khởi tạo bằng một lệnh chỉ được đưa vào quy trình chính thức
-sau khi công cụ của thành viên được rà soát và thử thành công.
+Lệnh khởi tạo hiện tại: `python -m scripts.khoi_tao_project`. Chỉ dùng khi chưa có database; luồng tạo mới cần kiểm tra lại sau refactor.
 
 ### Trình tự trình bày
 
